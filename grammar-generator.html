@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>語法簡報生成器｜華語教學備課系統</title>
+
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 30px 16px;
+      font-family: "Microsoft JhengHei", sans-serif;
+      background: #f3f5fa;
+      color: #263247;
+    }
+
+    .container {
+      max-width: 850px;
+      margin: auto;
+      background: white;
+      padding: 30px;
+      border-radius: 16px;
+      box-shadow: 0 4px 18px rgba(0,0,0,0.07);
+    }
+
+    h1 {
+      color: #354b75;
+      text-align: center;
+      margin-bottom: 10px;
+    }
+
+    .subtitle {
+      text-align: center;
+      color: #68758a;
+      margin-bottom: 30px;
+    }
+
+    label {
+      display: block;
+      margin-top: 18px;
+      margin-bottom: 8px;
+      font-weight: bold;
+    }
+
+    input, select, textarea {
+      width: 100%;
+      padding: 12px;
+      border: 1px solid #ccd3df;
+      border-radius: 8px;
+      font-size: 16px;
+      font-family: inherit;
+    }
+
+    textarea {
+      min-height: 100px;
+      resize: vertical;
+    }
+
+    .options {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    .options label {
+      margin: 0;
+      font-weight: normal;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .options input {
+      width: auto;
+    }
+
+    button {
+      width: 100%;
+      margin-top: 22px;
+      padding: 14px;
+      border: none;
+      border-radius: 8px;
+      background: #4568a8;
+      color: white;
+      font-size: 17px;
+      cursor: pointer;
+    }
+
+    button:hover {
+      background: #304f89;
+    }
+
+    .copy-button {
+      background: #39836b;
+    }
+
+    .copy-button:hover {
+      background: #28664f;
+    }
+
+    #result {
+      min-height: 260px;
+      margin-top: 15px;
+      background: #f7f8fb;
+      line-height: 1.7;
+    }
+
+    .back {
+      display: block;
+      text-align: center;
+      margin-top: 25px;
+      color: #4568a8;
+      text-decoration: none;
+    }
+
+    @media (max-width: 600px) {
+      .container {
+        padding: 22px;
+      }
+
+      .options {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="container">
+
+    <h1>語法簡報生成器</h1>
+    <p class="subtitle">
+      Grammar Presentation Prompt Generator
+    </p>
+
+    <label for="grammar">一、請輸入要教學的語法點</label>
+    <input
+      id="grammar"
+      type="text"
+      placeholder="例如：雖然……但是……"
+    >
+
+    <label for="level">二、選擇學習者程度</label>
+    <select id="level">
+      <option value="A1-A2 初級">A1-A2 初級</option>
+      <option value="B1-B2 中級" selected>B1-B2 中級</option>
+      <option value="C1-C2 高級">C1-C2 高級</option>
+    </select>
+
+    <label for="pages">三、設定簡報頁數</label>
+    <input
+      id="pages"
+      type="number"
+      min="3"
+      max="30"
+      value="10"
+    >
+
+    <label>四、選擇簡報需要包含的教學內容</label>
+
+    <div class="options">
+      <label><input type="checkbox" value="語法形式與句型結構" checked> 語法形式與句型結構</label>
+      <label><input type="checkbox" value="語法意義與使用情境" checked> 語法意義與使用情境</label>
+      <label><input type="checkbox" value="例句與情境對話" checked> 例句與情境對話</label>
+      <label><input type="checkbox" value="相似語法比較"> 相似語法比較</label>
+      <label><input type="checkbox" value="華語學習者常見錯誤"> 學習者常見錯誤</label>
+      <label><input type="checkbox" value="課堂互動練習"> 課堂互動練習</label>
+      <label><input type="checkbox" value="填空與選擇題"> 填空與選擇題</label>
+      <label><input type="checkbox" value="口說與寫作活動"> 口說與寫作活動</label>
+    </div>
+
+    <button onclick="generatePrompt()">生成語法簡報提示詞</button>
+
+    <label for="result">五、生成的提示詞</label>
+    <textarea
+      id="result"
+      placeholder="按下上方按鈕後，語法簡報提示詞會出現在這裡。"
+    ></textarea>
+
+    <button class="copy-button" onclick="copyPrompt()">
+      複製提示詞
+    </button>
+
+    <a class="back" href="index.html">
+      ← 返回教學工具中心
+    </a>
+
+  </div>
+
+  <script>
+    function generatePrompt() {
+      const grammar = document.getElementById("grammar").value.trim();
+      const level = document.getElementById("level").value;
+      const pages = Number(document.getElementById("pages").value);
+
+      const checkedItems = document.querySelectorAll(
+        '.options input:checked'
+      );
+
+      const contents = Array.from(checkedItems).map(
+        item => item.value
+      );
+
+      if (!grammar) {
+        alert("請先輸入要教學的語法點！");
+        return;
+      }
+
+      if (!Number.isInteger(pages) || pages < 3 || pages > 30) {
+        alert("簡報頁數請設定為 3 至 30 頁的整數！");
+        return;
+      }
+
+      if (contents.length === 0) {
+        alert("請至少選擇一項教學內容！");
+        return;
+      }
+
+      const prompt = `
+你是一位專業的華語教師與教學簡報設計專家。
+
+請協助我設計一份華語語法教學簡報。
+
+【教學基本資料】
+語法點：${grammar}
+學習者程度：${level}
+簡報頁數：${pages} 頁
+
+【簡報內容要求】
+${contents.map((item, index) => `${index + 1}. ${item}`).join("\n")}
+
+【教學設計原則】
+
+1. 教學內容必須符合指定的華語程度。
+2. 使用清楚、自然且符合真實語境的例句。
+3. 說明語法的形式、意義及使用限制。
+4. 避免只提供抽象的文法定義，應搭配生活化情境。
+5. 例句應由簡單逐步進階。
+6. 練習題應符合學習者的程度，並附上參考答案。
+7. 注意華語學習者可能出現的語法偏誤。
+8. 每一頁簡報應有明確標題及教學目的。
+
+【輸出格式】
+
+請依照指定頁數，逐頁產出以下內容：
+
+- 投影片頁碼與標題
+- 教學重點
+- 簡報呈現文字
+- 例句或情境說明
+- 建議使用的圖片或視覺設計
+- 教師教學提示（如適用）
+
+最後請檢查整份簡報的語法正確性、例句自然度、教學順序及程度適切性。
+
+請以可直接製作成 PowerPoint 的格式輸出。
+      `.trim();
+
+      document.getElementById("result").value = prompt;
+    }
+
+    async function copyPrompt() {
+      const result = document.getElementById("result");
+
+      if (!result.value.trim()) {
+        alert("請先生成提示詞！");
+        return;
+      }
+
+      try {
+        await navigator.clipboard.writeText(result.value);
+        alert("提示詞已成功複製！");
+      } catch (error) {
+        result.select();
+        document.execCommand("copy");
+        alert("請確認提示詞已複製！");
+      }
+    }
+  </script>
+
+</body>
+</html>
