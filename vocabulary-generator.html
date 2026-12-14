@@ -1,0 +1,291 @@
+
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>生詞簡報生成器</title>
+
+<style>
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: #f4f7fb;
+  color: #24334a;
+}
+
+header {
+  background: linear-gradient(135deg, #24476b, #5286a8);
+  color: white;
+  text-align: center;
+  padding: 40px 20px;
+}
+
+main {
+  max-width: 750px;
+  margin: 35px auto;
+  padding: 20px;
+}
+
+.card {
+  background: white;
+  padding: 28px;
+  border-radius: 15px;
+  box-shadow: 0 4px 15px #20304012;
+}
+
+label {
+  display: block;
+  font-weight: bold;
+  margin: 18px 0 8px;
+}
+
+input, select, textarea {
+  width: 100%;
+  padding: 12px;
+  border: 1px solid #ccd6e0;
+  border-radius: 8px;
+  font-size: 15px;
+  font-family: inherit;
+}
+
+textarea {
+  min-height: 100px;
+  resize: vertical;
+}
+
+.check-group {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.check-group label {
+  font-weight: normal;
+  margin: 5px 0;
+}
+
+.check-group input {
+  width: auto;
+}
+
+button {
+  border: none;
+  border-radius: 8px;
+  padding: 13px 20px;
+  cursor: pointer;
+  font-size: 15px;
+}
+
+.generate {
+  background: #315f83;
+  color: white;
+  width: 100%;
+  margin-top: 25px;
+}
+
+.copy {
+  background: #16865a;
+  color: white;
+  margin-top: 12px;
+}
+
+.result {
+  margin-top: 25px;
+  padding: 20px;
+  background: #f4f7fb;
+  border-radius: 10px;
+}
+
+#output {
+  min-height: 250px;
+  background: white;
+  line-height: 1.8;
+}
+
+.back {
+  display: block;
+  margin-top: 25px;
+  text-align: center;
+  color: #315f83;
+  text-decoration: none;
+}
+
+footer {
+  text-align: center;
+  padding: 25px;
+  color: #8492a6;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <h1>生詞簡報生成器</h1>
+  <p>Vocabulary Presentation Prompt Generator</p>
+  <p>快速產生華語生詞教學簡報指令</p>
+</header>
+
+<main>
+<div class="card">
+
+  <h2>教學需求設定</h2>
+
+  <label for="level">一、學生程度</label>
+  <select id="level">
+    <option value="初級（A1-A2）">初級（A1-A2）</option>
+    <option value="中級（B1-B2）">中級（B1-B2）</option>
+    <option value="高級（C1-C2）">高級（C1-C2）</option>
+  </select>
+
+  <label for="words">二、輸入本課生詞</label>
+  <textarea id="words"
+    placeholder="例如：餐廳、點餐、菜單、服務生、結帳"></textarea>
+
+  <label for="pages">三、簡報頁數</label>
+  <select id="pages">
+    <option value="5">5 頁</option>
+    <option value="8">8 頁</option>
+    <option value="10" selected>10 頁</option>
+    <option value="15">15 頁</option>
+    <option value="20">20 頁</option>
+  </select>
+
+  <label>四、需要的教學內容（可複選）</label>
+
+  <div class="check-group">
+    <label><input type="checkbox" value="詞義解釋" checked> 詞義解釋</label>
+    <label><input type="checkbox" value="注音與拼音" checked> 注音與拼音</label>
+    <label><input type="checkbox" value="例句" checked> 例句</label>
+    <label><input type="checkbox" value="情境圖片建議" checked> 情境圖片建議</label>
+    <label><input type="checkbox" value="常見搭配詞"> 常見搭配詞</label>
+    <label><input type="checkbox" value="課堂互動練習" checked> 課堂互動練習</label>
+    <label><input type="checkbox" value="文化補充"> 文化補充</label>
+    <label><input type="checkbox" value="課後作業"> 課後作業</label>
+  </div>
+
+  <button class="generate" onclick="generatePrompt()">
+    ✨ 產生生詞簡報提示詞
+  </button>
+
+  <div class="result">
+    <h3>AI 生成結果</h3>
+    <textarea id="output"
+      placeholder="你的簡報提示詞將會出現在這裡..."
+      readonly></textarea>
+
+    <button class="copy" onclick="copyPrompt()">
+      複製提示詞
+    </button>
+    <p id="message"></p>
+  </div>
+
+  <a class="back" href="index.html">← 返回備課系統首頁</a>
+
+</div>
+</main>
+
+<footer>
+  AI Chinese Teaching Assistant
+</footer>
+
+<script>
+
+function generatePrompt() {
+
+  const level = document.getElementById("level").value;
+  const words = document.getElementById("words").value.trim();
+  const pages = document.getElementById("pages").value;
+
+  if (!words) {
+    alert("請先輸入本課生詞！");
+    return;
+  }
+
+  const selected = Array.from(
+    document.querySelectorAll(
+      '.check-group input:checked'
+    )
+  ).map(item => item.value);
+
+  if (selected.length === 0) {
+    alert("請至少選擇一項教學內容！");
+    return;
+  }
+
+  const prompt = `
+你是一位專業的華語文教師與教材設計專家。
+
+請幫我設計一份華語生詞教學簡報。
+
+【教學對象】
+${level} 的第二語言華語學習者。
+
+【本課生詞】
+${words}
+
+【簡報規格】
+總頁數：${pages} 頁。
+
+【教學內容】
+${selected.join("、")}
+
+【設計要求】
+
+1. 使用符合學生程度的語言解釋詞義。
+2. 每個生詞提供清楚且自然的例句。
+3. 避免使用超出學生程度的詞彙。
+4. 提供適合的生活情境與圖片建議。
+5. 安排由簡單到複雜的教學活動。
+6. 每頁簡報都要有標題及具體內容。
+7. 確保教學內容符合華語第二語言教學邏輯。
+8. 使用繁體中文。
+
+【輸出格式】
+
+請依照以下格式逐頁產生：
+
+第1頁：課程主題
+第2頁起：生詞教學內容
+中間頁：例句與互動練習
+最後頁：課程總結與複習
+
+請提供完整、可以直接製作成 PowerPoint 的簡報內容。
+`;
+
+  document.getElementById("output").value = prompt.trim();
+
+  document.getElementById("message").textContent =
+    "已成功產生提示詞！可以複製並交給 ChatGPT 使用。";
+}
+
+async function copyPrompt() {
+
+  const output = document.getElementById("output");
+
+  if (!output.value) {
+    alert("請先產生提示詞！");
+    return;
+  }
+
+  try {
+    await navigator.clipboard.writeText(output.value);
+    document.getElementById("message").textContent =
+      "已成功複製！現在可以貼到 ChatGPT。";
+  } catch (error) {
+    output.select();
+    document.execCommand("copy");
+    document.getElementById("message").textContent =
+      "請確認提示詞已複製。";
+  }
+}
+
+</script>
+
+</body>
+</html>
