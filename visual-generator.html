@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>生詞視覺生成器</title>
+
+<style>
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  padding: 30px 16px;
+  font-family: "Microsoft JhengHei", sans-serif;
+  background: #f3f5fa;
+  color: #263247;
+}
+
+.container {
+  max-width: 850px;
+  margin: auto;
+  padding: 30px;
+  background: white;
+  border-radius: 16px;
+  box-shadow: 0 4px 18px rgba(0,0,0,.07);
+}
+
+h1 {
+  text-align: center;
+  color: #354b75;
+}
+
+.subtitle {
+  text-align: center;
+  color: #68758a;
+  margin-bottom: 30px;
+}
+
+label {
+  display: block;
+  margin-top: 18px;
+  margin-bottom: 8px;
+  font-weight: bold;
+}
+
+input, select, textarea {
+  width: 100%;
+  padding: 12px;
+  border: 1px solid #ccd3df;
+  border-radius: 8px;
+  font-size: 16px;
+  font-family: inherit;
+}
+
+textarea {
+  min-height: 120px;
+  resize: vertical;
+}
+
+button {
+  width: 100%;
+  margin-top: 20px;
+  padding: 14px;
+  border: none;
+  border-radius: 8px;
+  background: #4568a8;
+  color: white;
+  font-size: 17px;
+  cursor: pointer;
+}
+
+button:hover {
+  background: #304f89;
+}
+
+.copy-button {
+  background: #39836b;
+}
+
+.copy-button:hover {
+  background: #28664f;
+}
+
+#result {
+  min-height: 280px;
+  line-height: 1.7;
+  background: #f7f8fb;
+}
+
+.back {
+  display: block;
+  text-align: center;
+  margin-top: 25px;
+  color: #4568a8;
+  text-decoration: none;
+}
+</style>
+</head>
+
+<body>
+<div class="container">
+
+<h1>生詞視覺生成器</h1>
+<p class="subtitle">
+Vocabulary Visual Generator
+</p>
+
+<label for="word">一、輸入華語生詞</label>
+<input id="word" type="text"
+placeholder="例如：猶豫、方便、經驗">
+
+<label for="meaning">二、輸入生詞意思或教學情境（選填）</label>
+<textarea id="meaning"
+placeholder="例如：面對兩個選擇時，無法立即決定。"></textarea>
+
+<label for="level">三、選擇學習者程度</label>
+<select id="level">
+<option>A1-A2 初級</option>
+<option selected>B1-B2 中級</option>
+<option>C1-C2 高級</option>
+</select>
+
+<label for="mode">四、選擇生成模式</label>
+<select id="mode">
+<option value="image">AI 圖片生成提示詞</option>
+<option value="video">AI 影片生成提示詞</option>
+</select>
+
+<label for="style">五、選擇視覺風格</label>
+<select id="style">
+<option>簡潔扁平插畫風格</option>
+<option>寫實攝影風格</option>
+<option>教育繪本風格</option>
+<option>3D 動畫風格</option>
+<option>漫畫分鏡風格</option>
+</select>
+
+<label for="scene">六、選擇教學情境</label>
+<select id="scene">
+<option>日常生活</option>
+<option>學校與學習</option>
+<option>工作與職場</option>
+<option>購物與消費</option>
+<option>旅行與交通</option>
+<option>人際關係</option>
+</select>
+
+<button onclick="generatePrompt()">
+生成視覺提示詞
+</button>
+
+<label for="result">七、生成結果</label>
+<textarea id="result"
+placeholder="生成的圖片或影片提示詞會出現在這裡。"></textarea>
+
+<button class="copy-button" onclick="copyPrompt()">
+複製提示詞
+</button>
+
+<a class="back" href="index.html">
+← 返回教學工具中心
+</a>
+
+</div>
+
+<script>
+function generatePrompt() {
+  const word = document.getElementById("word").value.trim();
+  const meaning = document.getElementById("meaning").value.trim();
+  const level = document.getElementById("level").value;
+  const mode = document.getElementById("mode").value;
+  const style = document.getElementById("style").value;
+  const scene = document.getElementById("scene").value;
+
+  if (!word) {
+    alert("請先輸入華語生詞！");
+    return;
+  }
+
+  let prompt = "";
+
+  if (mode === "image") {
+    prompt = `
+你是一位專業的華語教學視覺設計師。
+
+請為華語學習者設計一張能清楚呈現生詞意義的教學圖片。
+
+【教學資料】
+生詞：${word}
+詞義或情境補充：${meaning || "請依照生詞常見意思設計"}
+學習者程度：${level}
+生活情境：${scene}
+視覺風格：${style}
+
+【圖片設計要求】
+1. 以具體、容易理解的生活情境呈現生詞。
+2. 人物的表情、動作及物件必須符合詞義。
+3. 畫面應具有清楚的視覺焦點。
+4. 避免抽象、模糊或容易產生誤解的畫面。
+5. 圖片應適合華語課堂投影及教材使用。
+6. 不要加入錯誤的中文字或無意義文字。
+7. 不要用單純的文字解釋取代視覺表徵。
+
+請輸出一張高品質、具有教學意義的生詞示意圖片。
+    `.trim();
+  } else {
+    prompt = `
+你是一位專業的華語教學影片設計師與分鏡編劇。
+
+請設計一段協助華語學習者理解生詞的短影片。
+
+【教學資料】
+生詞：${word}
+詞義或情境補充：${meaning || "請依照生詞常見意思設計"}
+學習者程度：${level}
+生活情境：${scene}
+視覺風格：${style}
+
+【影片設計要求】
+1. 影片長度約 10 至 20 秒。
+2. 以日常生活情境呈現生詞的實際意義。
+3. 設計清楚的人物、場景及動作。
+4. 影片開頭建立情境，中段呈現關鍵動作，結尾凸顯詞義。
+5. 使用自然的人物表情與肢體動作。
+6. 避免不合理或與詞義無關的畫面。
+7. 適合華語課堂播放及詞彙教學。
+
+【請按照以下格式輸出】
+
+第一幕：情境建立
+第二幕：人物動作與事件發展
+第三幕：呈現生詞的核心意義
+第四幕：結尾畫面
+
+每一幕請提供：
+- 畫面描述
+- 人物動作
+- 鏡頭運動
+- 場景與視覺細節
+
+最後提供一段可以直接使用於 AI Video Generation 的完整提示詞。
+    `.trim();
+  }
+
+  document.getElementById("result").value = prompt;
+}
+
+async function copyPrompt() {
+  const result = document.getElementById("result");
+
+  if (!result.value.trim()) {
+    alert("請先生成提示詞！");
+    return;
+  }
+
+  try {
+    await navigator.clipboard.writeText(result.value);
+    alert("提示詞已成功複製！");
+  } catch (error) {
+    result.select();
+    document.execCommand("copy");
+    alert("請確認提示詞已複製！");
+  }
+}
+</script>
+
+</body>
+</html>
