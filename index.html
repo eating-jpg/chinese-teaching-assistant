@@ -1,4 +1,41 @@
+/* 九個工具卡片的視覺優化 */
+.tool {
+  border-radius: 16px;
+  border: 1px solid #dce5f2;
+  background: #ffffff;
+  padding: 24px;
+  box-shadow: 0 4px 14px rgba(40, 70, 110, 0.06);
+  /* 補上 border-color 讓邊框變色也平滑過渡，並加上 box-sizing 避免 padding 撐破寬度 */
+  box-sizing: border-box;
+  transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+  /* 確保同一排卡片等高 */
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
 
+/* 滑鼠移到工具卡片或鍵盤聚焦時的效果 */
+.tool:hover,
+.tool:focus-within {
+  transform: translateY(-5px);
+  box-shadow: 0 10px 24px rgba(40, 70, 110, 0.13);
+  border-color: #8daed8;
+}
+
+/* 工具標題 */
+.tool h3 {
+  color: #23466f;
+  line-height: 1.6;
+  margin-top: 0; /* 避免預設上邊距造成卡片內部上方留白過多 */
+  margin-bottom: 12px;
+}
+
+/* 工具說明文字 */
+.tool p {
+  color: #5d6b7a;
+  line-height: 1.8;
+  margin: 0;
+}
 <!DOCTYPE html>
 <html lang="zh-Hant">
 <head>
