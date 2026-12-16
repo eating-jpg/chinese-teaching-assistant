@@ -1,0 +1,223 @@
+
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>華語漢字偏誤分析與教學生成器</title>
+<style>
+body {
+  font-family: Arial, "Microsoft JhengHei", sans-serif;
+  background: #f3f6fb;
+  margin: 0;
+  padding: 30px 15px;
+  color: #263445;
+}
+.container {
+  max-width: 760px;
+  margin: auto;
+  background: white;
+  padding: 30px;
+  border-radius: 14px;
+  box-shadow: 0 4px 18px #00000012;
+}
+h1 { color: #315b8a; }
+p { line-height: 1.7; }
+label {
+  display: block;
+  margin-top: 18px;
+  font-weight: bold;
+}
+input, select, textarea {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 12px;
+  margin-top: 8px;
+  border: 1px solid #ccd5e0;
+  border-radius: 7px;
+  font-size: 16px;
+}
+textarea { min-height: 90px; }
+button {
+  margin-top: 18px;
+  padding: 12px 18px;
+  border: none;
+  border-radius: 7px;
+  background: #315b8a;
+  color: white;
+  font-size: 15px;
+  cursor: pointer;
+}
+button:hover { background: #24466d; }
+.result {
+  display: none;
+  margin-top: 25px;
+  padding: 20px;
+  background: #eef4fb;
+  border-radius: 9px;
+  line-height: 1.8;
+}
+.section {
+  background: white;
+  padding: 15px;
+  border-radius: 8px;
+  margin-top: 12px;
+}
+</style>
+</head>
+
+<body>
+<div class="container">
+  <h1>華語漢字偏誤分析與教學生成器</h1>
+
+  <p>
+    輸入目標漢字與學生的錯誤寫法，
+    整理可能的偏誤類型及漢字教學活動。
+  </p>
+
+  <label for="target">目標漢字或詞語</label>
+  <input id="target" placeholder="例如：晴天">
+
+  <label for="studentError">學生的錯誤寫法</label>
+  <input id="studentError" placeholder="例如：請天">
+
+  <label for="level">學生華語程度</label>
+  <select id="level">
+    <option>A1-A2 初級</option>
+    <option>B1-B2 中級</option>
+    <option>C1-C2 高級</option>
+  </select>
+
+  <label for="errorType">偏誤分析方向</label>
+  <select id="errorType">
+    <option>綜合分析</option>
+    <option>形近字混淆</option>
+    <option>部件辨識錯誤</option>
+    <option>形音義混淆</option>
+    <option>筆畫與結構錯誤</option>
+  </select>
+
+  <label for="notes">教師觀察紀錄（選填）</label>
+  <textarea id="notes"
+    placeholder="例如：學生經常混淆青字旁與言字旁。"></textarea>
+
+  <button onclick="analyze()">開始漢字偏誤分析</button>
+
+  <div id="result" class="result">
+    <h2>分析結果</h2>
+    <div id="analysisContent"></div>
+    <button onclick="copyResult()">複製分析結果</button>
+  </div>
+</div>
+
+<script>
+let analysisText = "";
+
+function analyze() {
+  const target = document.getElementById("target").value.trim();
+  const error = document.getElementById("studentError").value.trim();
+  const level = document.getElementById("level").value;
+  const type = document.getElementById("errorType").value;
+  const notes = document.getElementById("notes").value.trim();
+
+  if (!target || !error) {
+    alert("請輸入目標漢字或詞語，以及學生的錯誤寫法。");
+    return;
+  }
+
+  let suggestions = [];
+
+  if (type === "綜合分析" || type === "形近字混淆") {
+    suggestions.push("比較目標字與錯誤字的字形，觀察相同及不同的部件。");
+  }
+
+  if (type === "綜合分析" || type === "部件辨識錯誤") {
+    suggestions.push("引導學生辨識偏旁、部件位置及部件所提供的線索。");
+  }
+
+  if (type === "綜合分析" || type === "形音義混淆") {
+    suggestions.push("比較漢字的讀音、意義及詞語搭配，建立形音義連結。");
+  }
+
+  if (type === "綜合分析" || type === "筆畫與結構錯誤") {
+    suggestions.push("檢查筆畫順序、筆畫數量及左右、上下等結構。");
+  }
+
+  const content = `
+    <div class="section">
+      <h3>一、基本資料</h3>
+      <p><strong>目標漢字或詞語：</strong>${escapeHTML(target)}</p>
+      <p><strong>學生錯誤寫法：</strong>${escapeHTML(error)}</p>
+      <p><strong>學生程度：</strong>${escapeHTML(level)}</p>
+      <p><strong>分析方向：</strong>${escapeHTML(type)}</p>
+    </div>
+
+    <div class="section">
+      <h3>二、可能的偏誤類型</h3>
+      <ul>${suggestions.map(s => "<li>" + escapeHTML(s) + "</li>").join("")}</ul>
+      <p>以上是待教師核對的分析方向，尚不能單憑輸入內容確認實際偏誤成因。</p>
+    </div>
+
+    <div class="section">
+      <h3>三、教師觀察紀錄</h3>
+      <p>${notes ? escapeHTML(notes) : "尚未提供額外觀察紀錄。"}</p>
+    </div>
+
+    <div class="section">
+      <h3>四、補救教學建議</h3>
+      <ol>
+        <li>展示目標字與錯誤字，請學生指出兩者差異。</li>
+        <li>利用顏色標示不同部件，協助學生辨識字形結構。</li>
+        <li>結合讀音與詞義，提供生活化例詞。</li>
+        <li>引導學生進行觀察、比較、認讀及書寫練習。</li>
+      </ol>
+    </div>
+
+    <div class="section">
+      <h3>五、延伸練習活動</h3>
+      <p><strong>活動一：找不同</strong></p>
+      <p>請學生比較目標字與錯誤字，圈出不同的部件。</p>
+      <p><strong>活動二：詞語配對</strong></p>
+      <p>將漢字與正確的讀音、詞義及例詞配對。</p>
+      <p><strong>活動三：情境造詞</strong></p>
+      <p>使用目標字造詞，再利用詞語完成句子。</p>
+      <p><strong>活動四：書寫練習</strong></p>
+      <p>依照正確筆畫順序書寫，並進行自我檢查。</p>
+    </div>
+
+    <div class="section">
+      <h3>六、教師評量檢核</h3>
+      <ul>
+        <li>能否正確辨識目標漢字？</li>
+        <li>能否說出目標字的讀音與意義？</li>
+        <li>能否辨識容易混淆的部件？</li>
+        <li>能否在詞語與句子中正確使用漢字？</li>
+      </ul>
+    </div>
+  `;
+
+  document.getElementById("analysisContent").innerHTML = content;
+  document.getElementById("result").style.display = "block";
+  analysisText = document.getElementById("analysisContent").innerText;
+}
+
+function escapeHTML(text) {
+  return text.replace(/[&<>"']/g, function(char) {
+    return {
+      "&": "&amp;",
+      "<": "&lt;",
+      ">": "&gt;",
+      '"': "&quot;",
+      "'": "&#039;"
+    }[char];
+  });
+}
+
+function copyResult() {
+  navigator.clipboard.writeText(analysisText)
+    .then(() => alert("漢字偏誤分析結果已複製！"))
+    .catch(() => alert("複製失敗，請檢查瀏覽器權限。"));
+}
+</script>
+</body>
+</html>
