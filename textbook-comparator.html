@@ -1,0 +1,153 @@
+
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>華語教材程度比對工具</title>
+<style>
+body {
+  font-family: Arial, "Microsoft JhengHei", sans-serif;
+  background: #f3f6fb;
+  margin: 0;
+  padding: 30px 15px;
+  color: #263445;
+}
+.container {
+  max-width: 720px;
+  margin: auto;
+  background: white;
+  padding: 30px;
+  border-radius: 14px;
+  box-shadow: 0 4px 18px #00000012;
+}
+h1 { color: #315b8a; }
+p { line-height: 1.7; }
+label {
+  display: block;
+  margin-top: 20px;
+  font-weight: bold;
+}
+input, select {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 12px;
+  margin-top: 8px;
+  border: 1px solid #ccd5e0;
+  border-radius: 7px;
+  font-size: 16px;
+}
+button, .link {
+  display: inline-block;
+  margin-top: 18px;
+  padding: 12px 18px;
+  border: none;
+  border-radius: 7px;
+  background: #315b8a;
+  color: white;
+  font-size: 15px;
+  text-decoration: none;
+  cursor: pointer;
+}
+button:hover, .link:hover { background: #24466d; }
+.result {
+  margin-top: 25px;
+  padding: 18px;
+  background: #eef4fb;
+  border-radius: 9px;
+  line-height: 1.8;
+}
+.note {
+  margin-top: 20px;
+  color: #66758a;
+  font-size: 14px;
+}
+</style>
+</head>
+
+<body>
+<div class="container">
+  <h1>華語教材程度比對工具</h1>
+
+  <p>
+    輸入教材中的生詞或語法點，選擇查詢類型，
+    快速連結至國家教育研究院的華語文分級標準查詢系統。
+  </p>
+
+  <label for="itemType">查詢類型</label>
+  <select id="itemType">
+    <option value="word">生詞／詞語</option>
+    <option value="character">漢字</option>
+    <option value="grammar">語法點</option>
+  </select>
+
+  <label for="itemInput">輸入查詢內容</label>
+  <input
+    id="itemInput"
+    type="text"
+    placeholder="例如：雖然、因為、環境"
+  >
+
+  <button onclick="generateResult()">產生查詢建議</button>
+
+  <div id="result" class="result" style="display:none;"></div>
+
+  <div class="note">
+    提醒：查詢結果以國教院官方資料為準。
+    不同詞表版本可能存在收錄與分級差異，
+    請確認教材採用的版本。
+  </div>
+</div>
+
+<script>
+function generateResult() {
+  const item = document.getElementById("itemInput").value.trim();
+  const type = document.getElementById("itemType").value;
+  const result = document.getElementById("result");
+
+  if (!item) {
+    alert("請先輸入生詞、漢字或語法點。");
+    return;
+  }
+
+  let systemName = "";
+  let url = "";
+
+  if (type === "word") {
+    systemName = "詞語分級標準檢索系統";
+    url = "https://coct.naer.edu.tw/MTSS/word.jsp";
+  } else if (type === "character") {
+    systemName = "漢字分級標準檢索系統";
+    url = "https://coct.naer.edu.tw/MTSS/character.jsp";
+  } else {
+    systemName = "語法點分級標準檢索系統";
+    url = "https://coct.naer.edu.tw/MTSS/grammar.jsp";
+  }
+
+  result.style.display = "block";
+  result.innerHTML = `
+    <h3>查詢資料</h3>
+    <p><strong>輸入內容：</strong>${escapeHTML(item)}</p>
+    <p><strong>查詢類型：</strong>${systemName}</p>
+    <p>請進入國教院官方系統，輸入上述內容，
+    查看對應的級別與相關資料。</p>
+    <a class="link" href="${url}" target="_blank" rel="noopener">
+      前往國教院官方查詢系統
+    </a>
+  `;
+}
+
+function escapeHTML(text) {
+  return text.replace(/[&<>"']/g, function(char) {
+    return {
+      "&": "&amp;",
+      "<": "&lt;",
+      ">": "&gt;",
+      '"': "&quot;",
+      "'": "&#039;"
+    }[char];
+  });
+}
+</script>
+</body>
+</html>
