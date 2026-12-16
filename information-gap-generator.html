@@ -1,0 +1,207 @@
+
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Information Gap 工作單生成器</title>
+<style>
+body {
+  font-family: Arial, "Microsoft JhengHei", sans-serif;
+  background: #f3f6fb;
+  margin: 0;
+  padding: 30px 15px;
+  color: #263445;
+}
+.container {
+  max-width: 760px;
+  margin: auto;
+  background: white;
+  padding: 30px;
+  border-radius: 14px;
+  box-shadow: 0 4px 18px #00000012;
+}
+h1 { color: #315b8a; }
+p { line-height: 1.7; }
+label {
+  display: block;
+  margin-top: 18px;
+  font-weight: bold;
+}
+input, select, textarea {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 12px;
+  margin-top: 8px;
+  border: 1px solid #ccd5e0;
+  border-radius: 7px;
+  font-size: 16px;
+}
+textarea { min-height: 85px; }
+button {
+  margin-top: 18px;
+  padding: 12px 18px;
+  border: none;
+  border-radius: 7px;
+  background: #315b8a;
+  color: white;
+  font-size: 15px;
+  cursor: pointer;
+}
+button:hover { background: #24466d; }
+.result {
+  display: none;
+  margin-top: 25px;
+  padding: 20px;
+  background: #eef4fb;
+  border-radius: 9px;
+  line-height: 1.8;
+}
+.sheet {
+  background: white;
+  border: 1px solid #ccd5e0;
+  padding: 15px;
+  margin-top: 15px;
+  border-radius: 8px;
+}
+</style>
+</head>
+
+<body>
+<div class="container">
+  <h1>Information Gap 工作單生成器</h1>
+
+  <p>
+    設計資訊差活動，將不同資訊分配給 A、B 兩位學生，
+    讓學生透過中文溝通完成任務。
+  </p>
+
+  <label for="topic">活動主題</label>
+  <input id="topic" placeholder="例如：週末旅遊計畫">
+
+  <label for="level">學生程度</label>
+  <select id="level">
+    <option>A1-A2 初級</option>
+    <option>B1-B2 中級</option>
+    <option>C1-C2 高級</option>
+  </select>
+
+  <label for="situation">活動情境</label>
+  <textarea id="situation"
+    placeholder="例如：A 知道交通資訊，B 知道住宿資訊，兩人需要合作安排旅遊行程。"></textarea>
+
+  <label for="questions">希望練習的語言功能</label>
+  <input id="questions"
+    placeholder="例如：詢問時間、比較價格、提出建議">
+
+  <button onclick="generateWorksheets()">產生 A、B 工作單</button>
+
+  <div id="result" class="result">
+    <h2>活動工作單</h2>
+    <div id="sheetA" class="sheet"></div>
+    <div id="sheetB" class="sheet"></div>
+    <button onclick="copyWorksheets()">複製兩份工作單</button>
+  </div>
+</div>
+
+<script>
+let worksheetText = "";
+
+function generateWorksheets() {
+  const topic = document.getElementById("topic").value.trim();
+  const level = document.getElementById("level").value;
+  const situation = document.getElementById("situation").value.trim();
+  const questions = document.getElementById("questions").value.trim();
+
+  if (!topic || !situation) {
+    alert("請至少輸入活動主題和活動情境。");
+    return;
+  }
+
+  const safeTopic = escapeHTML(topic);
+  const safeSituation = escapeHTML(situation);
+  const safeQuestions = escapeHTML(questions || "詢問資訊、回答問題、交換意見");
+
+  const common = `
+    <p><strong>主題：</strong>${safeTopic}</p>
+    <p><strong>程度：</strong>${escapeHTML(level)}</p>
+    <p><strong>情境：</strong>${safeSituation}</p>
+    <p><strong>練習目標：</strong>${safeQuestions}</p>
+  `;
+
+  const contentA = `
+    <h3>工作單 A：學生 A</h3>
+    ${common}
+    <p><strong>你的任務：</strong>你擁有部分資訊，請透過提問取得 B 的資訊。</p>
+    <p><strong>你需要做的事：</strong></p>
+    <ol>
+      <li>閱讀自己的資訊。</li>
+      <li>向學生 B 提問。</li>
+      <li>記錄 B 提供的答案。</li>
+      <li>與 B 合作完成最後任務。</li>
+    </ol>
+    <p><strong>我的提問：</strong></p>
+    <p>1. __________________________</p>
+    <p>2. __________________________</p>
+    <p>3. __________________________</p>
+    <p><strong>我從 B 得到的資訊：</strong></p>
+    <p>____________________________</p>
+  `;
+
+  const contentB = `
+    <h3>工作單 B：學生 B</h3>
+    ${common}
+    <p><strong>你的任務：</strong>你擁有另一部分資訊，請回答 A 的問題，並主動詢問 A。</p>
+    <p><strong>你需要做的事：</strong></p>
+    <ol>
+      <li>閱讀自己的資訊。</li>
+      <li>回答學生 A 的問題。</li>
+      <li>主動詢問 A 缺少的資訊。</li>
+      <li>與 A 合作完成最後任務。</li>
+    </ol>
+    <p><strong>我的提問：</strong></p>
+    <p>1. __________________________</p>
+    <p>2. __________________________</p>
+    <p>3. __________________________</p>
+    <p><strong>我從 A 得到的資訊：</strong></p>
+    <p>____________________________</p>
+  `;
+
+  document.getElementById("sheetA").innerHTML = contentA;
+  document.getElementById("sheetB").innerHTML = contentB;
+
+  worksheetText =
+    "【工作單 A】\n" + stripHTML(contentA) +
+    "\n\n【工作單 B】\n" + stripHTML(contentB);
+
+  document.getElementById("result").style.display = "block";
+}
+
+function stripHTML(html) {
+  const temp = document.createElement("div");
+  temp.innerHTML = html;
+  return temp.innerText;
+}
+
+function escapeHTML(text) {
+  return text.replace(/[&<>"']/g, function(char) {
+    return {
+      "&": "&amp;",
+      "<": "&lt;",
+      ">": "&gt;",
+      '"': "&quot;",
+      "'": "&#039;"
+    }[char];
+  });
+}
+
+function copyWorksheets() {
+  if (!worksheetText) return;
+
+  navigator.clipboard.writeText(worksheetText)
+    .then(() => alert("A、B 兩份工作單已複製！"))
+    .catch(() => alert("複製失敗，請檢查瀏覽器權限。"));
+}
+</script>
+</body>
+</html>
