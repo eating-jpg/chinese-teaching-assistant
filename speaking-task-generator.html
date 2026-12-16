@@ -1,0 +1,214 @@
+
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>情境式華語口說互動任務生成器</title>
+<style>
+body {
+  font-family: Arial, "Microsoft JhengHei", sans-serif;
+  background: #f3f6fb;
+  margin: 0;
+  padding: 30px 15px;
+  color: #263445;
+}
+.container {
+  max-width: 760px;
+  margin: auto;
+  background: white;
+  padding: 30px;
+  border-radius: 14px;
+  box-shadow: 0 4px 18px #00000012;
+}
+h1 { color: #315b8a; }
+p { line-height: 1.7; }
+label {
+  display: block;
+  margin-top: 18px;
+  font-weight: bold;
+}
+input, select, textarea {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 12px;
+  margin-top: 8px;
+  border: 1px solid #ccd5e0;
+  border-radius: 7px;
+  font-size: 16px;
+}
+textarea { min-height: 90px; }
+button {
+  margin-top: 18px;
+  padding: 12px 18px;
+  border: none;
+  border-radius: 7px;
+  background: #315b8a;
+  color: white;
+  font-size: 15px;
+  cursor: pointer;
+}
+button:hover { background: #24466d; }
+.result {
+  display: none;
+  margin-top: 25px;
+  padding: 20px;
+  background: #eef4fb;
+  border-radius: 9px;
+  line-height: 1.8;
+}
+.section {
+  background: white;
+  padding: 15px;
+  border-radius: 8px;
+  margin-top: 12px;
+}
+</style>
+</head>
+
+<body>
+<div class="container">
+  <h1>情境式華語口說互動任務生成器</h1>
+
+  <p>
+    設計生活化的華語口說任務，
+    透過角色扮演與互動溝通提升學生的口語能力。
+  </p>
+
+  <label for="topic">教學主題</label>
+  <input id="topic" placeholder="例如：餐廳點餐">
+
+  <label for="level">學生華語程度</label>
+  <select id="level">
+    <option>A1-A2 初級</option>
+    <option>B1-B2 中級</option>
+    <option>C1-C2 高級</option>
+  </select>
+
+  <label for="situation">溝通情境</label>
+  <textarea id="situation"
+    placeholder="例如：兩位學生在餐廳，一人扮演顧客，一人扮演服務生。"></textarea>
+
+  <label for="roles">角色設定</label>
+  <input id="roles"
+    placeholder="例如：學生 A 是顧客，學生 B 是服務生">
+
+  <label for="goal">溝通任務目標</label>
+  <input id="goal"
+    placeholder="例如：完成點餐、詢問價格並確認餐點">
+
+  <label for="duration">活動時間</label>
+  <select id="duration">
+    <option>5 分鐘</option>
+    <option>10 分鐘</option>
+    <option>15 分鐘</option>
+    <option>20 分鐘</option>
+  </select>
+
+  <button onclick="generateTask()">產生口說互動任務</button>
+
+  <div id="result" class="result">
+    <h2>口說互動任務設計</h2>
+    <div id="taskContent"></div>
+    <button onclick="copyTask()">複製教學任務</button>
+  </div>
+</div>
+
+<script>
+let taskText = "";
+
+function generateTask() {
+  const topic = document.getElementById("topic").value.trim();
+  const level = document.getElementById("level").value;
+  const situation = document.getElementById("situation").value.trim();
+  const roles = document.getElementById("roles").value.trim();
+  const goal = document.getElementById("goal").value.trim();
+  const duration = document.getElementById("duration").value;
+
+  if (!topic || !situation || !roles || !goal) {
+    alert("請填寫教學主題、情境、角色設定及任務目標。");
+    return;
+  }
+
+  const content = `
+    <div class="section">
+      <h3>一、活動基本資料</h3>
+      <p><strong>教學主題：</strong>${escapeHTML(topic)}</p>
+      <p><strong>學生程度：</strong>${escapeHTML(level)}</p>
+      <p><strong>活動時間：</strong>${escapeHTML(duration)}</p>
+      <p><strong>溝通情境：</strong>${escapeHTML(situation)}</p>
+    </div>
+
+    <div class="section">
+      <h3>二、角色任務</h3>
+      <p>${escapeHTML(roles)}</p>
+      <p><strong>溝通目標：</strong>${escapeHTML(goal)}</p>
+      <p>請學生依照角色身分進行對話，
+      並透過提問、回答及確認資訊完成任務。</p>
+    </div>
+
+    <div class="section">
+      <h3>三、必用語言表達</h3>
+      <ul>
+        <li>請問，……？</li>
+        <li>我想要……</li>
+        <li>請問可以……嗎？</li>
+        <li>不好意思，我想確認……</li>
+        <li>謝謝你的幫忙。</li>
+      </ul>
+    </div>
+
+    <div class="section">
+      <h3>四、對話提示</h3>
+      <p><strong>學生 A：</strong>如何開始對話？如何提出需求？</p>
+      <p><strong>學生 B：</strong>如何回應問題？如何提供資訊？</p>
+      <p><strong>雙方：</strong>如何確認資訊並完成溝通目標？</p>
+    </div>
+
+    <div class="section">
+      <h3>五、活動流程</h3>
+      <ol>
+        <li>教師介紹情境與活動目標。</li>
+        <li>學生閱讀角色任務並準備表達內容。</li>
+        <li>學生進行角色扮演與互動對話。</li>
+        <li>學生交換角色，再次完成任務。</li>
+        <li>教師給予口語回饋與修正建議。</li>
+      </ol>
+    </div>
+
+    <div class="section">
+      <h3>六、口說評量標準</h3>
+      <ul>
+        <li>任務完成度：是否達成溝通目標。</li>
+        <li>語言正確性：詞彙與語法使用是否恰當。</li>
+        <li>流暢度：能否持續進行對話。</li>
+        <li>互動能力：能否適當提問、回答及確認資訊。</li>
+      </ul>
+    </div>
+  `;
+
+  document.getElementById("taskContent").innerHTML = content;
+  document.getElementById("result").style.display = "block";
+  taskText = document.getElementById("taskContent").innerText;
+}
+
+function escapeHTML(text) {
+  return text.replace(/[&<>"']/g, function(char) {
+    return {
+      "&": "&amp;",
+      "<": "&lt;",
+      ">": "&gt;",
+      '"': "&quot;",
+      "'": "&#039;"
+    }[char];
+  });
+}
+
+function copyTask() {
+  navigator.clipboard.writeText(taskText)
+    .then(() => alert("口說互動任務已複製！"))
+    .catch(() => alert("複製失敗，請檢查瀏覽器權限。"));
+}
+</script>
+</body>
+</html>
