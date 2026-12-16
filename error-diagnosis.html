@@ -1,0 +1,212 @@
+
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>華語學習者錯誤診斷工具</title>
+<style>
+body {
+  font-family: Arial, "Microsoft JhengHei", sans-serif;
+  background: #f3f6fb;
+  margin: 0;
+  padding: 30px 15px;
+  color: #263445;
+}
+.container {
+  max-width: 760px;
+  margin: auto;
+  background: white;
+  padding: 30px;
+  border-radius: 14px;
+  box-shadow: 0 4px 18px #00000012;
+}
+h1 { color: #315b8a; }
+p { line-height: 1.7; }
+label {
+  display: block;
+  margin-top: 18px;
+  font-weight: bold;
+}
+textarea, select, input {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 12px;
+  margin-top: 8px;
+  border: 1px solid #ccd5e0;
+  border-radius: 7px;
+  font-size: 16px;
+}
+textarea { min-height: 100px; }
+button {
+  margin-top: 18px;
+  padding: 12px 18px;
+  border: none;
+  border-radius: 7px;
+  background: #315b8a;
+  color: white;
+  font-size: 15px;
+  cursor: pointer;
+}
+button:hover { background: #24466d; }
+.result {
+  display: none;
+  margin-top: 25px;
+  padding: 20px;
+  background: #eef4fb;
+  border-radius: 9px;
+  line-height: 1.8;
+}
+.section {
+  background: white;
+  padding: 15px;
+  border-radius: 8px;
+  margin-top: 12px;
+}
+</style>
+</head>
+
+<body>
+<div class="container">
+  <h1>華語學習者錯誤診斷工具</h1>
+
+  <p>
+    輸入學生的錯誤句子，整理可能的語言問題，
+    並產生教師補救教學建議。
+  </p>
+
+  <label for="studentSentence">學生的錯誤句子</label>
+  <textarea id="studentSentence"
+    placeholder="例如：我昨天去學校了嗎？"></textarea>
+
+  <label for="correctSentence">教師認為的正確句子（選填）</label>
+  <input id="correctSentence"
+    placeholder="例如：我昨天去學校了。">
+
+  <label for="level">學生華語程度</label>
+  <select id="level">
+    <option>A1-A2 初級</option>
+    <option>B1-B2 中級</option>
+    <option>C1-C2 高級</option>
+  </select>
+
+  <label for="errorType">希望分析的錯誤類型</label>
+  <select id="errorType">
+    <option>綜合分析</option>
+    <option>語序錯誤</option>
+    <option>詞彙使用錯誤</option>
+    <option>語法錯誤</option>
+    <option>量詞錯誤</option>
+    <option>語用與語意問題</option>
+  </select>
+
+  <button onclick="diagnose()">開始錯誤診斷</button>
+
+  <div id="result" class="result">
+    <h2>診斷結果</h2>
+    <div id="diagnosisContent"></div>
+    <button onclick="copyResult()">複製診斷結果</button>
+  </div>
+</div>
+
+<script>
+let resultText = "";
+
+function diagnose() {
+  const sentence = document.getElementById("studentSentence").value.trim();
+  const correction = document.getElementById("correctSentence").value.trim();
+  const level = document.getElementById("level").value;
+  const type = document.getElementById("errorType").value;
+
+  if (!sentence) {
+    alert("請先輸入學生的錯誤句子。");
+    return;
+  }
+
+  let suggestions = [];
+
+  if (type === "語序錯誤" || type === "綜合分析") {
+    suggestions.push("檢查主語、時間詞、動詞及受詞的排列順序。");
+  }
+
+  if (type === "詞彙使用錯誤" || type === "綜合分析") {
+    suggestions.push("確認詞彙的搭配、詞義及使用情境是否合適。");
+  }
+
+  if (type === "語法錯誤" || type === "綜合分析") {
+    suggestions.push("檢查助詞、時態表達、句型結構及語法成分。");
+  }
+
+  if (type === "量詞錯誤" || type === "綜合分析") {
+    suggestions.push("檢查數量詞與名詞之間是否使用適當量詞。");
+  }
+
+  if (type === "語用與語意問題" || type === "綜合分析") {
+    suggestions.push("確認句子是否符合溝通目的、語境及說話者意圖。");
+  }
+
+  const corrected = correction || "請教師依照上下文提供適當的修正句。";
+
+  const content = `
+    <div class="section">
+      <h3>一、學生原句</h3>
+      <p>${escapeHTML(sentence)}</p>
+    </div>
+
+    <div class="section">
+      <h3>二、建議修正</h3>
+      <p>${escapeHTML(corrected)}</p>
+    </div>
+
+    <div class="section">
+      <h3>三、錯誤分析方向</h3>
+      <p>分析類型：${escapeHTML(type)}</p>
+      <ul>${suggestions.map(s => "<li>" + escapeHTML(s) + "</li>").join("")}</ul>
+      <p>以上為初步檢查方向，仍需結合學生原意與上下文判斷。</p>
+    </div>
+
+    <div class="section">
+      <h3>四、補救教學建議</h3>
+      <p>學生程度：${escapeHTML(level)}</p>
+      <ol>
+        <li>教師先呈現學生原句，請學生說明原本想表達的意思。</li>
+        <li>比較原句與修正句，找出不同的語言成分。</li>
+        <li>教師示範正確句型，並提供兩至三個相似例句。</li>
+        <li>請學生自行造句，再進行口語或書面練習。</li>
+      </ol>
+    </div>
+
+    <div class="section">
+      <h3>五、延伸練習</h3>
+      <p>1. 請學生依照修正後的句型重新造句。</p>
+      <p>2. 請學生將句子改寫成不同的時間或情境。</p>
+      <p>3. 請學生說明原句與修正句的差異。</p>
+    </div>
+  `;
+
+  document.getElementById("diagnosisContent").innerHTML = content;
+  document.getElementById("result").style.display = "block";
+
+  resultText = document.getElementById("diagnosisContent").innerText;
+}
+
+function escapeHTML(text) {
+  return text.replace(/[&<>"']/g, function(char) {
+    return {
+      "&": "&amp;",
+      "<": "&lt;",
+      ">": "&gt;",
+      '"': "&quot;",
+      "'": "&#039;"
+    }[char];
+  });
+}
+
+function copyResult() {
+  navigator.clipboard.writeText(resultText)
+    .then(() => alert("診斷結果已複製！"))
+    .catch(() => alert("複製失敗，請檢查瀏覽器權限。"));
+}
+</script>
+</body>
+</html>
